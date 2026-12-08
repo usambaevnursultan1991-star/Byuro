@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Бюро по непонятным вопросам</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0c0a09;
+      --card: #181411;
+      --card-hover: #221c17;
+      --border: #33261b;
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --text: #f5f5f4;
+      --muted: #a8a29e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1f160f 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      padding: 14px 14px 36px;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fde68a;
+      line-height: 1.2;
+    }
+
+    .faq-btn {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #140d07;
+      border: none;
+      border-radius: 20px;
+      padding: 7px 16px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+    }
+
+    /* Section Title */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 18px 0 12px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 14px;
+      height: 2px;
+      background: var(--gold);
+      border-radius: 2px;
+    }
+
+    /* Chats Grid (3 columns) */
+    .chats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .chat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .chat-card:active {
+      transform: scale(0.97);
+      background: var(--card-hover);
+    }
+
+    .chat-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: radial-gradient(circle, #3b2412, #140d07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 8px;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+    }
+
+    .chat-name {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .badge {
+      margin-top: 5px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    /* Banner */
+    .banner {
+      margin-top: 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: linear-gradient(135deg, #2d1b0e 0%, #160f0a 60%, #3a210c 100%);
+      padding: 18px 16px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .banner-tag {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--gold-light);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .banner h2 {
+      font-size: 19px;
+      font-weight: 800;
+      color: #fef3c7;
+      margin-bottom: 6px;
+    }
+
+    .banner p {
+      font-size: 12.5px;
+      color: #d6d3d1;
+      line-height: 1.4;
+    }
+
+    /* Partners Row */
+    .partners-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .partner-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .partner-cover {
+      height: 76px;
+      background: linear-gradient(135deg, #451a03, #1c1917);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .partner-info {
+      padding: 8px 6px 10px;
+    }
+
+    .partner-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .partner-role {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Categories Grid (2 columns) */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .cat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .cat-card:active {
+      transform: scale(0.98);
+      border-color: var(--gold);
+    }
+
+    .cat-icon {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .cat-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    /* Modal Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: flex-end;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      background: #181411;
+      border-top: 1px solid var(--gold);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px 30px;
+      animation: slideUp 0.22s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .modal-close {
+      background: #292524;
+      color: var(--text);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: #d6d3d1;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      white-space: pre-line;
+    }
+
+    .modal-action {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #140d07;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 13px;
+      border-radius: 12px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Шапка -->
+  <div class="header">
+    <div class="brand">
+      <div class="brand-icon">🔥</div>
+      <div class="brand-title">Бюро по непонятным<br>вопросам</div>
+    </div>
+    <button class="faq-btn" onclick="openModal('FAQ и правила сервиса', '• Все сделки рекомендуется проводить через официального Гаранта бюро.\n• Перед переводом средств проверяйте контакты в разделе «Скам-лист».\n• По вопросам размещения рекламы и сотрудничества пишите администратору.', 'https://t.me/neponyatnye_voprosy_bot')">FAQ</button>
+  </div>
+
+  <!-- Наши чаты -->
+  <div class="section-title">Наши чаты и каналы</div>
+  <div class="chats-grid">
+    <div class="chat-card" onclick="openModal('Основной чат Бюро', 'Общий чат участников, поиск контактов и быстрые вопросы.', 'https://t.me/neponyatnye_voprosy_bot')">
+      <div class="chat-avatar">🏛️</div>
+      <div class="chat-name">Основной чат</div>
+    </div>
+    <div class="chat-card" onclick="openModal('Скам-лист / База', 'Актуальный список мошенников, фейков и недобросовестных исполнителей. Проверяйте юзернейм перед сделкой.', 'https://t.me/neponyatnye_voprosy_bot')">
+      <div class="chat-avatar">⚠️</div>
+      <div class="chat-name">Скам-лист</div>
+    </div>
+    <div class="chat-card" onclick="openModal('Обсуждение и новости', 'Свежие анонсы, разбор спорных ситуаций и открытое обсуждение.', 'https://t.me/neponyatnye_voprosy_bot')">
+      <div class="chat-avatar">💬</div>
+      <div class="chat-name">Обсуждение</div>
+      <div class="badge">Актив</div>
+    </div>
+  </div>
+
+  <!-- Промо-баннер -->
+  <div class="banner" onclick="openModal('Безопасные сделки и Крипта', 'Проведение сделок любой сложности через Гаранта, обмен и консультации по крипте без лишних рисков.', 'https://t.me/neponyatnye_voprosy_bot')">
+    <div class="banner-tag">Проверенный сервис</div>
+    <h2>ГАРАНТ • КРИПТА • АРБИТРАЖ</h2>
+    <p>Безопасное сопровождение сделок, проверка контрагентов и решение спорных вопросов 24/7.</p>
+  </div>
+
+  <!-- Партнёры -->
+  <div class="section-title">Проверенные специалисты</div>
+  <div class="partners-grid">
+    <div class="partner-card" onclick="openModal('Официальный Гарант', 'Сопровождение сделок и удержание средств до полного выполнения условий обеими сторонами.', 'https://t.me/neponyatnye_voprosy_bot')">
+      <div class="partner-cover">🛡️</div>
+      <div class="partner-info">
+        <div class="partner-name">Гарант Бюро</div>
+        <div class="partner-role">Сделки 24/7</div>
+      </div>
+    </div>
+    <div class="partner-card" onclick="openModal('Отдел Арбитража', 'Независимый разбор споров, претензий и конфликтных ситуаций между участниками.', 'https://t.me/neponyatnye_voprosy_bot')">
+      <div class="partner-cover">⚖️</div>
+      <div class="partner-info">
+        <div class="partner-name">Арбитр</div>
+        <div class="partner-role">Разбор споров</div>
+      </div>
+    </div>
+    <div class="partner-card" onclick="openModal('Крипто-направление', 'Обмен, сопровождение переводов и консультации по цифровым активам.', 'https://t.me/neponyatnye_voprosy_bot')">
+      <div class="partner-cover">₿</div>
+      <div class="partner-info">
+        <div class="partner-name">Крипта</div>
+        <div class="partner-role">Обмен и сети</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Категории -->
+  <div class="section-title">Категории услуг</div>
+  <div class="categories-grid">
+    <div class="cat-card" onclick="openModal('Гарант', 'Безопасное проведение сделок между заказчиком и исполнителем. Средства защищены до подтверждения результата.', 'https://t.me/neponyatnye_voprosy_bot')">
+      <div class="cat-icon">🛡️</div>
+      <div class="cat-title">Гарант</div>
+    </div>
+
+    <div class="cat-card" onclick="openModal('Скам / Проверка', 'Проверка контактов, реквизитов и аккаунтов на наличие жалоб и мошеннической истории.', 'https://t.me/neponyatnye_voprosy_bot')">
+      <div class="cat-icon">🚨</div>
+      <div class="cat-title">Скам</div>
+    </div>
+
+    <div class="cat-card" onclick="openModal('Реки (Реклама и продвижение)', 'Размещение объявлений, закрепление в каталоге, рассылки и продвижение ваших услуг.', 'https://t.me/neponyatnye_voprosy_bot')">
+      <div class="cat-icon">📢</div>
+      <div class="cat-title">Реки</div>
+    </div>
+
+    <div class="cat-card" onclick="openModal('Обсуждение', 'Площадка для общения, поиска партнёров, отзывов и разбора нестандартных задач.', 'https://t.me/neponyatnye_voprosy_bot')">
+      <div class="cat-icon">💬</div>
+      <div class="cat-title">Обсуждение</div>
+    </div>
+
+    <div class="cat-card" onclick="openModal('Арбитраж (Орбитр)', 'Подача претензии и объективное рассмотрение спорных сделок администрацией бюро.', 'https://t.me/neponyatnye_voprosy_bot')">
+      <div class="cat-icon">⚖️</div>
+      <div class="cat-title">Орбитр</div>
+    </div>
+
+    <div class="cat-card" onclick="openModal('Крипта', 'Помощь с криптопереводами, проверка кошельков и подбор проверенных обменных направлений.', 'https://t.me/neponyatnye_voprosy_bot')">
+      <div class="cat-icon">🪙</div>
+      <div class="cat-title">Крипта</div>
+    </div>
+  </div>
+
+  <!-- Модальное окно -->
+  <div class="modal-backdrop" id="modal" onclick="closeModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Заголовок</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-desc" id="modalDesc">Описание</div>
+      <a class="modal-action" id="modalLink" href="#" target="_blank">Перейти / Написать в Telegram</a>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor('#0c0a09');
+      tg.setBackgroundColor('#0c0a09');
+    }
+
+    function openModal(title, desc, link) {
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalDesc').innerText = desc;
+      const btn = document.getElementById('modalLink');
+      btn.onclick = function(e) {
+        e.preventDefault();
+        if (tg && tg.openTelegramLink && link.startsWith('https://t.me/')) {
+          tg.openTelegramLink(link);
+        } else {
+          window.open(link, '_blank');
+        }
+      };
+      document.getElementById('modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('active');
+    }
+  </script>
+</body>
+</html>
